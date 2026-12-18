@@ -21,7 +21,7 @@ Toda estadística se muestra junto a su valor esperado por azar. Detalle en `.cl
 2. `/spec-diseno` → diseño y tareas (solo si los requisitos están aprobados).
 3. `/spec-implementar` → una tarea cada vez con TDD rojo-verde-refactor. Al acabar devuelve `informe.md`, **siempre en borrador**
    hasta que el humano lo apruebe (Claude nunca escribe `Estado: aprobado`).
-4. Subagentes `revisor-specs` (antes de aprobar) y `revisor-codigo` (después de implementar).
+4. Subagentes **Griezmann** (`revisor-specs`, antes de aprobar) y **Torres** (`revisor-codigo`, después de implementar).
 
 Proceso y formato EARS: `specs/README.md`. Arquitectura y worktrees: `docs/arquitectura.md`.
 

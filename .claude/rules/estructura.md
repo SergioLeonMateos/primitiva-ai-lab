@@ -20,4 +20,5 @@ tests/                    refleja la estructura del paquete (mismo nombre con pr
   Los tests de una spec llevan el ID del requisito.
 - Una spec = una rama `spec/NNN-nombre` = un worktree en `../<repo>.worktrees/NNN-nombre`. Detalle en `docs/arquitectura.md`.
 - Nada de lógica en `cli.py`: solo parsea argumentos, llama a funciones del paquete e imprime.
+- **Convención de agentes:** todo agente (subagente) lleva el nombre de un futbolista emblema del Atlético de Madrid. El nombre es la *persona* (se declara en el cuerpo y en la `description`); el fichero y el `name:` del frontmatter siguen siendo técnicos y descriptivos (`revisor-codigo.md`) porque otros ficheros los referencian. Hoy: **Griezmann** → `revisor-specs`, **Torres** → `revisor-codigo`.
 - El módulo del importador se llama `csv_sorteos.py` (no `csv.py`) para no sombrear la biblioteca estándar `csv`.
