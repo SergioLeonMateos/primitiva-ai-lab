@@ -1,15 +1,15 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm test)",
-      "Bash(npm test *)",
-      "Bash(npm run typecheck)",
-      "Bash(npm run typecheck *)",
-      "Bash(npx vitest run*)",
-      "Bash(npx tsc --noEmit*)",
+      "Bash(python -m pytest*)",
+      "Bash(python -m mypy*)",
+      "Bash(.venv/Scripts/python.exe -m pytest*)",
+      "Bash(.venv/Scripts/python.exe -m mypy*)",
+      "Bash(.venv/bin/python -m pytest*)",
+      "Bash(.venv/bin/python -m mypy*)",
       "Bash(git branch --show-current)",
       "Bash(git worktree list)",
-      "Bash(node harness/worktree-spec.mjs listar)"
+      "Bash(python harness/worktree_spec.py listar)"
     ]
   },
   "hooks": {
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/estado-specs.mjs\""
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/estado_specs.py\""
           }
         ]
       }
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger-specs.mjs\""
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger_specs.py\""
           }
         ]
       }
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/comprobar-tipos.mjs\""
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/comprobar_tipos.py\""
           }
         ]
       }

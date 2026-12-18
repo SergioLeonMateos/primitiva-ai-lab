@@ -20,7 +20,7 @@ Cada documento tiene una línea `Estado: borrador` o `Estado: aprobado` bajo el 
 
 ## Proceso
 
-0. `node harness/worktree-spec.mjs crear NNN-nombre` — la spec se trabaja en su propia rama y carpeta (ver `docs/arquitectura.md`).
+0. `python harness/worktree_spec.py crear NNN-nombre` — la spec se trabaja en su propia rama y carpeta (ver `docs/arquitectura.md`).
 1. `/spec-nueva <idea>` → crea `requisitos.md` en borrador (EARS + preguntas abiertas).
 2. Se invoca al subagente `revisor-specs` para detectar ambigüedades y criterios no comprobables.
 3. El humano resuelve las preguntas abiertas y cambia a `Estado: aprobado`.
@@ -47,5 +47,5 @@ y **sin palabras vagas** ("rápido", "adecuado", "etc.").
 
 ## Trazabilidad
 
-Cada test lleva el ID del requisito: `it('[R2.3] ...')`. Se puede comprobar con:
-`grep -rn "\[R2.3\]" tests/`
+Cada test lleva el ID del requisito al principio de su nombre: `def test_r2_3_...()`. Se puede comprobar con:
+`grep -rn "test_r2_3_" tests/`

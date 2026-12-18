@@ -5,31 +5,33 @@ y la del **trabajo en paralelo con worktrees**. Para un mapa corto de carpetas, 
 
 ## 1. Código
 
-CLI en TypeScript + Node, sin dependencias de producción. Capas puras con una única capa de E/S:
+CLI en Python 3.12+, sin dependencias de producción (solo biblioteca estándar). Capas puras con una única capa de E/S:
 
 ```
-            ┌──────────────────────────── src/cli.ts ────────────────────────────┐
- argv, fs ─►│  único punto de E/S: lee ficheros, imprime, fija el código de salida │
+   (rutas relativas a src/primitiva_ai_lab/)
+
+            ┌──────────────────────────── cli.py ────────────────────────────────┐
+ argv, E/S ►│  único punto de E/S: lee ficheros, imprime, fija el código de salida │
             └──────────────────────────────┬──────────────────────────────────────┘
                                            ▼
-                         src/importador/comando.ts     ejecutarImportar(args, leerFichero)
-                              │                                   → { stdout, stderr, codigo }
+                         importador/comando.py     ejecutar_importar(args, leer_fichero)
+                              │                                   → SalidaComando(stdout, stderr, codigo)
                ┌──────────────┴───────────────┐
                ▼                              ▼
-   src/importador/csv.ts           src/importador/resumen.ts
-   importarCsv(texto)              formatearResumen(resultado)
+   importador/csv_sorteos.py       importador/resumen.py
+   importar_csv(texto)             formatear_resumen(resultado)
    cabecera, líneas, duplicados,   resumen + valor esperado por azar
    orden, errores por línea
                │
                ▼
-   src/dominio/sorteo.ts           validarSorteo(crudo) → Sorteo | error
+   dominio/sorteo.py               validar_sorteo(crudo) → Valido | Invalido
    reglas de La Primitiva          (6 números 1-49, complementario, reintegro 0-9, fecha real)
 ```
 
 Principios:
 - **Dependencias hacia abajo**: `cli → comando → csv/resumen → dominio`. El dominio no importa nada del resto.
-- **Funciones puras**: la lectura de ficheros se inyecta (`leerFichero`), así se testea sin disco.
-- **Errores como valores** (`ok`/`errores`), no excepciones; una importación parcial es el caso normal.
+- **Funciones puras**: la lectura de ficheros se inyecta (`leer_fichero`), así se testea sin disco.
+- **Errores como valores** (`Valido`/`Invalido`, listas de errores), no excepciones; una importación parcial es el caso normal.
 - **Honestidad estadística**: cualquier cifra que se muestre va con su valor esperado por azar.
 
 Códigos de salida de la CLI: `0` correcto · `1` uso incorrecto o fichero ilegible · `2` hay filas rechazadas.
@@ -48,7 +50,7 @@ Códigos de salida de la CLI: `0` correcto · `1` uso incorrecto o fichero ilegi
 
 | Pieza | Carpeta | Papel |
 |---|---|---|
-| Steering | `CLAUDE.md`, `.claude/rules/` | Reglas permanentes (`tests.md` solo con `tests/**/*.ts`). |
+| Steering | `CLAUDE.md`, `.claude/rules/` | Reglas permanentes (`tests.md` solo con `tests/**/*.py`). |
 | Skills | `.claude/skills/` | Las tres fases del flujo, lanzadas por el humano con `/`. |
 | Subagentes | `.claude/agents/` | Revisión independiente con permisos mínimos. |
 | Hooks | `.claude/hooks/` + `settings.json` | Garantías deterministas (ver tabla siguiente). |
@@ -70,9 +72,9 @@ Regla común: **Claude nunca escribe `Estado: aprobado`**. Cada spec devuelve un
 
 | Evento | Script | Efecto |
 |---|---|---|
-| `SessionStart` | `estado-specs.mjs` | Muestra rama, estado de cada spec (requisitos/diseño/tareas/informe) y avisa si estás en `main`. |
-| `PreToolUse` `Edit\|Write` | `proteger-specs.mjs` | Bloquea (exit 2) editar `requisitos.md`/`informe.md` aprobados, y escribir `Estado: aprobado` en un `informe.md`. |
-| `PostToolUse` `Edit\|Write` | `comprobar-tipos.mjs` | Ejecuta `tsc` tras editar un `.ts` y devuelve los errores (exit 2). |
+| `SessionStart` | `estado_specs.py` | Muestra rama, estado de cada spec (requisitos/diseño/tareas/informe) y avisa si estás en `main`. |
+| `PreToolUse` `Edit\|Write` | `proteger_specs.py` | Bloquea (exit 2) editar `requisitos.md`/`informe.md` aprobados, y escribir `Estado: aprobado` en un `informe.md`. |
+| `PostToolUse` `Edit\|Write` | `comprobar_tipos.py` | Ejecuta `mypy` (estricto) tras editar un `.py` y devuelve los errores (exit 2). Usa el `.venv` del proyecto; si no existe, no hace nada. |
 
 Límite conocido: los hooks solo ven `Edit` y `Write`; un `sed` desde `Bash` no pasa por ellos.
 
@@ -84,21 +86,21 @@ en curso no toque `main` hasta que el humano lo apruebe.
 ```
 Workshop/
 ├── ProyectoSDD-IA-Primitiva-LAb/                  ← main (solo specs ya aprobadas y fusionadas)
-└── ProyectoSDD-IA-Primitiva-LAb.worktrees/        ← FUERA del repo (Vitest/tsc no ven sus tests)
+└── ProyectoSDD-IA-Primitiva-LAb.worktrees/        ← FUERA del repo (pytest/mypy no ven sus tests)
     ├── 002-estadisticas-frecuencia/               ← rama spec/002-estadisticas-frecuencia
     └── 003-simulador/                             ← rama spec/003-simulador
 ```
 
 Ciclo de vida:
 
-1. `node harness/worktree-spec.mjs crear NNN-nombre` — crea la rama `spec/NNN-nombre` desde `main` y su carpeta, e instala dependencias.
+1. `python harness/worktree_spec.py crear NNN-nombre` — crea la rama `spec/NNN-nombre` desde `main` y su carpeta, con su propio `.venv` e `pip install -e ".[dev]"`.
 2. Se abre Claude Code **en esa carpeta**; `/spec-nueva`, `/spec-diseno` y `/spec-implementar` trabajan ahí
    (las skills se niegan a escribir si la rama es `main`).
 3. El humano revisa y aprueba `informe.md`, y fusiona: `git merge spec/NNN-nombre` desde `main`.
-4. `node harness/worktree-spec.mjs quitar NNN-nombre` — elimina la carpeta. La rama se conserva hasta que el humano la borre.
+4. `python harness/worktree_spec.py quitar NNN-nombre` — elimina la carpeta. La rama se conserva hasta que el humano la borre.
 
 Notas:
-- Cada worktree tiene su propio `node_modules` (por eso `npm ci` al crear) y sus propios hooks, porque `.claude/` está versionado.
+- Cada worktree tiene su propio `.venv` (por eso se instala al crear) y sus propios hooks, porque `.claude/` está versionado.
 - Varias specs en paralelo = varios worktrees, sin pisarse.
 - La spec 001 es anterior a esta convención y vive directamente en `main`.
-- `node harness/worktree-spec.mjs listar` muestra todos los worktrees (equivale a `git worktree list`).
+- `python harness/worktree_spec.py listar` muestra todos los worktrees (equivale a `git worktree list`).

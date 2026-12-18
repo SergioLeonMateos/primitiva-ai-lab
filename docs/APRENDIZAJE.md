@@ -16,9 +16,9 @@ La idea central: la especificación (spec) manda, el código es una consecuencia
 | **Permisos** | Lista de qué herramientas/comandos puede usar el agente sin preguntar. | `.claude/settings.json` → `permissions` | Menos interrupciones sin dar carta blanca. |
 | **EARS** | Plantillas de frase para requisitos (Cuando… / Si… entonces… / Mientras…). | `specs/README.md` | Requisitos no ambiguos y comprobables. |
 | **TDD** | Rojo (test falla) → verde (mínimo código) → refactor. | `.claude/skills/spec-implementar` | Que el código haga solo lo que pide un test. |
-| **Worktree** | Segunda carpeta de trabajo del mismo repo con su propia rama. | `harness/worktree-spec.mjs`, `docs/arquitectura.md` | Trabajar una spec sin tocar `main` y varias en paralelo. |
+| **Worktree** | Segunda carpeta de trabajo del mismo repo con su propia rama. | `harness/worktree_spec.py`, `docs/arquitectura.md` | Trabajar una spec sin tocar `main` y varias en paralelo. |
 | **Informe** | Documento que devuelve cada spec al terminar; siempre borrador hasta que el humano lo aprueba. | `specs/NNN/informe.md` | Que la decisión final no la tome el agente que escribió el código. |
-| **Trazabilidad** | Cadena requisito → test → código verificable. | `it('[R2.3] …')` en `tests/` | Saber qué requisito cubre cada test y cuáles faltan. |
+| **Trazabilidad** | Cadena requisito → test → código verificable. | `def test_r2_3_…()` en `tests/` | Saber qué requisito cubre cada test y cuáles faltan. |
 
 ## Cómo encajan
 
@@ -28,7 +28,7 @@ idea ─► /spec-nueva ─► requisitos (borrador) ─► revisor-specs ─►
         ─► /spec-implementar (TDD, una tarea) ─► revisor-codigo ─► siguiente tarea
         ─► última tarea: informe.md (SIEMPRE borrador) ─► HUMANO lo aprueba y fusiona la rama
    cada spec vive en su worktree (rama spec/NNN-nombre)
-   hooks vigilan: estado al iniciar · requisitos/informe aprobados intocables · Claude no aprueba informes · tsc tras cada .ts
+   hooks vigilan: estado al iniciar · requisitos/informe aprobados intocables · Claude no aprueba informes · mypy tras cada .py
 ```
 
 La pieza humana no es burocracia: **aprobar es la decisión que no se delega**.
@@ -37,28 +37,28 @@ La pieza humana no es burocracia: **aprobar es la decisión que no se delega**.
 
 - Los hooks solo ven las herramientas indicadas en el `matcher` (`Edit|Write`). Un `sed -i` desde `Bash` **no** pasa por `proteger-specs`:
   un hook es un cinturón de seguridad frente a errores, no una barrera contra alguien que lo esquiva.
-- `comprobar-tipos` se dispara también en la fase **roja** de TDD (un test que importa un módulo inexistente da error de tipos).
+- `comprobar_tipos` se dispara también en la fase **roja** de TDD (un test que importa un módulo inexistente da error de tipos en `mypy`).
   Es esperado: ese aviso es parte del rojo.
 - Un test pasa o falla; un requisito solo está "cubierto" si existe un test con su ID **y** ese test comprueba de verdad el comportamiento.
 
 ## Ejercicios guiados
 
 ### 1. Recorre la spec 001 (30 min)
-1. Lee `specs/001-importar-sorteos/requisitos.md`. Elige 3 requisitos y localiza su test: `grep -rn "\[R2.5\]" tests/`.
-2. Localiza el código que lo cumple (`src/dominio/sorteo.ts`). ¿Qué decisión de diseño (D1–D7) explica por qué está ahí?
-3. Ejecuta `npm run cli -- importar data/sorteos-con-errores.csv` y asocia cada línea de error con un requisito.
+1. Lee `specs/001-importar-sorteos/requisitos.md`. Elige 3 requisitos y localiza su test: `grep -rn "test_r2_5_" tests/`.
+2. Localiza el código que lo cumple (`src/primitiva_ai_lab/dominio/sorteo.py`). ¿Qué decisión de diseño (D1–D7) explica por qué está ahí?
+3. Ejecuta `python -m primitiva_ai_lab importar data/sorteos-con-errores.csv` y asocia cada línea de error con un requisito.
 
 **Pregunta:** ¿qué requisito habría que cambiar para admitir `;` como separador, y qué tests se romperían?
 
 ### 2. Rompe un requisito a propósito (15 min)
-1. Cambia en `src/dominio/sorteo.ts` el límite `> 49` por `> 50` en los números principales.
-2. Ejecuta `npm test`. ¿Qué tests fallan? Fíjate en que los **IDs** te dicen qué requisito has roto, sin leer el código.
+1. Cambia en `src/primitiva_ai_lab/dominio/sorteo.py` el límite `<= 49` por `<= 50` en los números principales.
+2. Ejecuta `python -m pytest`. ¿Qué tests fallan? Fíjate en que los **IDs** te dicen qué requisito has roto, sin leer el código.
 3. Revierte el cambio.
 
 ### 3. Termina la spec 002 (60 min) — spec-nueva
 1. Abre `specs/002-estadisticas-frecuencia/requisitos.md` y responde cada **pregunta abierta** (tú decides, no el agente).
 2. Actualiza los requisitos: añade el valor esperado del complementario, el comportamiento de `--ordenar`, el umbral de muestra pequeña…
-3. Pasa el revisor: `node harness/revisar-spec.mjs 002` o pídele a Claude que use el subagente `revisor-specs`.
+3. Pasa el revisor: `python harness/revisar_spec.py 002` o pídele a Claude que use el subagente `revisor-specs`.
 4. Corrige los hallazgos **BLOQUEANTES**. Cuando estés conforme, cambia **tú** `Estado: borrador` por `Estado: aprobado`.
 5. Comprueba que el hook te protege: pídele a Claude que edite ese `requisitos.md` y observa el bloqueo.
 
@@ -75,11 +75,11 @@ Escribe un hook `PreToolUse` sobre `Edit|Write` que bloquee (exit 2) cualquier a
 Pruébalo enviándole a mano un JSON por stdin, como se hace en la prueba de los hooks de este repo.
 
 ### 6. Trazabilidad automática (45 min)
-Escribe un script `harness/trazabilidad.mjs` que lea los IDs `R<n>.<m>` de un `requisitos.md` y liste los que no aparecen en ningún `it('[R…]')` de `tests/`.
+Escribe un script `harness/trazabilidad.py` que lea los IDs `R<n>.<m>` de un `requisitos.md` y liste los que no aparecen en ningún `def test_r<n>_<m>_…` de `tests/`.
 ¿Qué requisitos de la spec 002 salen sin cubrir? (Todos: aún no hay tests.)
 
 ### 7. Tu primer worktree (30 min)
-1. `node harness/worktree-spec.mjs crear 002-estadisticas-frecuencia` y abre Claude Code en esa carpeta.
+1. `python harness/worktree_spec.py crear 002-estadisticas-frecuencia` y abre Claude Code en esa carpeta.
 2. Haz ahí el ejercicio 3. Comprueba con `git status` que `main` no se ha tocado.
 3. Pídele a Claude que ponga `Estado: aprobado` en un `informe.md`: observa el bloqueo. Apruébalo tú a mano.
 4. Fusiona (`git merge spec/002-estadisticas-frecuencia` desde `main`) y quita el worktree.
@@ -88,8 +88,8 @@ Escribe un script `harness/trazabilidad.mjs` que lea los IDs `R<n>.<m>` de un `r
 
 | Quiero… | Comando |
 |---|---|
-| Ver el estado de las specs | `node .claude/hooks/estado-specs.mjs` |
-| Ejecutar tests / tipos | `npm test` · `npm run typecheck` |
-| Probar la CLI | `npm run cli -- importar data/sorteos-sinteticos.csv` |
-| Revisar una spec sin tocarla | `node harness/revisar-spec.mjs 002` |
-| Crear / quitar / listar worktrees | `node harness/worktree-spec.mjs crear|quitar|listar` |
+| Ver el estado de las specs | `python .claude/hooks/estado_specs.py` |
+| Ejecutar tests / tipos | `python -m pytest` · `python -m mypy` |
+| Probar la CLI | `python -m primitiva_ai_lab importar data/sorteos-sinteticos.csv` |
+| Revisar una spec sin tocarla | `python harness/revisar_spec.py 002` |
+| Crear / quitar / listar worktrees | `python harness/worktree_spec.py crear|quitar|listar` |

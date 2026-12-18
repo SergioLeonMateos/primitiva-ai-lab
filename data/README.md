@@ -8,4 +8,4 @@
   número repetido, complementario repetido, número fuera de rango, reintegro fuera de rango, columnas de menos)
   para ver cómo informa la importación.
 
-Prueba: `npm run cli -- importar data/sorteos-sinteticos.csv`
+Prueba: `python -m primitiva_ai_lab importar data/sorteos-sinteticos.csv`

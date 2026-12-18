@@ -16,7 +16,7 @@ Idea del usuario: $ARGUMENTS
 2. Lista `specs/` y elige el siguiente número libre (`NNN`, tres dígitos) y un nombre en kebab-case. Mira también `git worktree list`/ramas `spec/*` por si el número ya está reservado en otra rama.
 3. **Puerta de worktree.** Ejecuta `git branch --show-current`:
    - Si es `main` o `master`, **detente sin escribir nada** y dile al usuario: "Cada spec se trabaja en su propio worktree. Ejecuta
-     `node harness/worktree-spec.mjs crear NNN-nombre`, abre Claude Code en la carpeta que indica y vuelve a lanzar `/spec-nueva`."
+     `python harness/worktree_spec.py crear NNN-nombre`, abre Claude Code en la carpeta que indica y vuelve a lanzar `/spec-nueva`."
    - Si es `spec/NNN-nombre`, continúa (usa ese NNN-nombre).
 4. Crea `specs/NNN-nombre/requisitos.md` a partir de la plantilla, con **`Estado: borrador`**.
 5. Redacta los requisitos en EARS con IDs `R<n>.<m>`:

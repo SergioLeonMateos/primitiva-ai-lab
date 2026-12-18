@@ -23,8 +23,8 @@ Rama: `spec/NNN-nombre` · Última tarea: Tn · Fecha: AAAA-MM-DD
 <Todo lo que se decidió durante la implementación y no estaba en `diseno.md`. Si no hay nada, escribir "Ninguna".>
 
 ## Verificación
-- `npm test`: <n> tests pasando
-- `npm run typecheck`: <limpio / errores>
+- `python -m pytest`: <n> tests pasando
+- `python -m mypy`: <limpio / errores>
 
 ## Dudas y riesgos para el humano
 - <lo que el humano debe revisar o decidir antes de aprobar>

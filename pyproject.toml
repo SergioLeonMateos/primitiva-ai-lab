@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "primitiva-ai-lab"
+version = "0.1.0"
+description = "Laboratorio CLI para analizar y simular sorteos de La Primitiva. No predice."
+requires-python = ">=3.12"
+dependencies = []  # cero dependencias de producción: solo la librería estándar
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.10"]
+
+[project.scripts]
+primitiva-ai-lab = "primitiva_ai_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
+warn_unreachable = true
