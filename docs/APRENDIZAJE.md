@@ -1,0 +1,84 @@
+# Aprendizaje: SDD con agentes de IA
+
+Este repositorio es un laboratorio para **aprender a trabajar con agentes de IA** sin perder el control del resultado.
+La idea central: la especificación (spec) manda, el código es una consecuencia, y cada pieza del ecosistema existe para que eso se cumpla.
+
+## Mapa de conceptos
+
+| Concepto | Qué es | Dónde está aquí | Qué problema resuelve |
+|---|---|---|---|
+| **SDD** (Spec-Driven Development) | Desarrollo guiado por especificación: primero qué, luego cómo, luego código. | `specs/` | El agente "inventa" requisitos si no se le dan. |
+| **Steering** | Contexto permanente del proyecto que el agente lee siempre. | `CLAUDE.md`, `.claude/rules/` | Repetir las mismas reglas en cada prompt. |
+| **Skill** | Procedimiento reutilizable (`/nombre`) que se carga solo cuando se usa. | `.claude/skills/` | Hacer el flujo repetible sin llenar el contexto. |
+| **Subagente** | Otro Claude con contexto limpio y herramientas limitadas. | `.claude/agents/` | Revisión independiente; permisos mínimos. |
+| **Hook** | Comando que el *harness* ejecuta en un evento (inicio, antes/después de una herramienta). | `.claude/hooks/`, `.claude/settings.json` | Garantías **deterministas**: el hook siempre se ejecuta; una instrucción en `CLAUDE.md`, no. |
+| **Harness** | El programa que ejecuta al modelo y le da herramientas y permisos; también, un script que lo lanza desde fuera. | `harness/` (`claude -p`) | Usar al agente como una herramienta de línea de comandos, con límites. |
+| **Permisos** | Lista de qué herramientas/comandos puede usar el agente sin preguntar. | `.claude/settings.json` → `permissions` | Menos interrupciones sin dar carta blanca. |
+| **EARS** | Plantillas de frase para requisitos (Cuando… / Si… entonces… / Mientras…). | `specs/README.md` | Requisitos no ambiguos y comprobables. |
+| **TDD** | Rojo (test falla) → verde (mínimo código) → refactor. | `.claude/skills/spec-implementar` | Que el código haga solo lo que pide un test. |
+| **Trazabilidad** | Cadena requisito → test → código verificable. | `it('[R2.3] …')` en `tests/` | Saber qué requisito cubre cada test y cuáles faltan. |
+
+## Cómo encajan
+
+```
+idea ─► /spec-nueva ─► requisitos (borrador) ─► revisor-specs ─► HUMANO aprueba
+        ─► /spec-diseno ─► diseño + tareas ─► HUMANO aprueba
+        ─► /spec-implementar (TDD, una tarea) ─► revisor-codigo ─► siguiente tarea
+   hooks vigilan: estado al iniciar · requisitos aprobados intocables · tsc tras cada .ts
+```
+
+La pieza humana no es burocracia: **aprobar es la decisión que no se delega**.
+
+## Cosas que conviene saber
+
+- Los hooks solo ven las herramientas indicadas en el `matcher` (`Edit|Write`). Un `sed -i` desde `Bash` **no** pasa por `proteger-specs`:
+  un hook es un cinturón de seguridad frente a errores, no una barrera contra alguien que lo esquiva.
+- `comprobar-tipos` se dispara también en la fase **roja** de TDD (un test que importa un módulo inexistente da error de tipos).
+  Es esperado: ese aviso es parte del rojo.
+- Un test pasa o falla; un requisito solo está "cubierto" si existe un test con su ID **y** ese test comprueba de verdad el comportamiento.
+
+## Ejercicios guiados
+
+### 1. Recorre la spec 001 (30 min)
+1. Lee `specs/001-importar-sorteos/requisitos.md`. Elige 3 requisitos y localiza su test: `grep -rn "\[R2.5\]" tests/`.
+2. Localiza el código que lo cumple (`src/dominio/sorteo.ts`). ¿Qué decisión de diseño (D1–D7) explica por qué está ahí?
+3. Ejecuta `npm run cli -- importar data/sorteos-con-errores.csv` y asocia cada línea de error con un requisito.
+
+**Pregunta:** ¿qué requisito habría que cambiar para admitir `;` como separador, y qué tests se romperían?
+
+### 2. Rompe un requisito a propósito (15 min)
+1. Cambia en `src/dominio/sorteo.ts` el límite `> 49` por `> 50` en los números principales.
+2. Ejecuta `npm test`. ¿Qué tests fallan? Fíjate en que los **IDs** te dicen qué requisito has roto, sin leer el código.
+3. Revierte el cambio.
+
+### 3. Termina la spec 002 (60 min) — spec-nueva
+1. Abre `specs/002-estadisticas-frecuencia/requisitos.md` y responde cada **pregunta abierta** (tú decides, no el agente).
+2. Actualiza los requisitos: añade el valor esperado del complementario, el comportamiento de `--ordenar`, el umbral de muestra pequeña…
+3. Pasa el revisor: `node harness/revisar-spec.mjs 002` o pídele a Claude que use el subagente `revisor-specs`.
+4. Corrige los hallazgos **BLOQUEANTES**. Cuando estés conforme, cambia **tú** `Estado: borrador` por `Estado: aprobado`.
+5. Comprueba que el hook te protege: pídele a Claude que edite ese `requisitos.md` y observa el bloqueo.
+
+### 4. Diseño e implementación de la spec 002 (2 h) — spec-diseno + spec-implementar
+1. `/spec-diseno 002` (intenta antes con requisitos en borrador: debe negarse).
+2. Revisa `diseno.md` y `tareas.md`; aprueba.
+3. `/spec-implementar 002` repetidamente, una tarea cada vez. En cada una verifica que viste el test **rojo** antes del verde.
+4. `revisor-codigo` al final: ¿hay requisitos sin test?
+
+**Reto de honestidad:** ¿cómo se asegura un test de que la salida de `frecuencias` **siempre** muestra el valor esperado junto a la frecuencia observada?
+
+### 5. Tu propio hook (30 min)
+Escribe un hook `PreToolUse` sobre `Edit|Write` que bloquee (exit 2) cualquier archivo de `src/` cuyo contenido nuevo contenga las palabras "predicción", "números calientes" o "recomendado" (principio de honestidad estadística).
+Pruébalo enviándole a mano un JSON por stdin, como se hace en la prueba de los hooks de este repo.
+
+### 6. Trazabilidad automática (45 min)
+Escribe un script `harness/trazabilidad.mjs` que lea los IDs `R<n>.<m>` de un `requisitos.md` y liste los que no aparecen en ningún `it('[R…]')` de `tests/`.
+¿Qué requisitos de la spec 002 salen sin cubrir? (Todos: aún no hay tests.)
+
+## Glosario rápido de comandos
+
+| Quiero… | Comando |
+|---|---|
+| Ver el estado de las specs | `node .claude/hooks/estado-specs.mjs` |
+| Ejecutar tests / tipos | `npm test` · `npm run typecheck` |
+| Probar la CLI | `npm run cli -- importar data/sorteos-sinteticos.csv` |
+| Revisar una spec sin tocarla | `node harness/revisar-spec.mjs 002` |
