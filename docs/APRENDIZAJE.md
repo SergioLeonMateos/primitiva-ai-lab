@@ -16,6 +16,8 @@ La idea central: la especificación (spec) manda, el código es una consecuencia
 | **Permisos** | Lista de qué herramientas/comandos puede usar el agente sin preguntar. | `.claude/settings.json` → `permissions` | Menos interrupciones sin dar carta blanca. |
 | **EARS** | Plantillas de frase para requisitos (Cuando… / Si… entonces… / Mientras…). | `specs/README.md` | Requisitos no ambiguos y comprobables. |
 | **TDD** | Rojo (test falla) → verde (mínimo código) → refactor. | `.claude/skills/spec-implementar` | Que el código haga solo lo que pide un test. |
+| **Worktree** | Segunda carpeta de trabajo del mismo repo con su propia rama. | `harness/worktree-spec.mjs`, `docs/arquitectura.md` | Trabajar una spec sin tocar `main` y varias en paralelo. |
+| **Informe** | Documento que devuelve cada spec al terminar; siempre borrador hasta que el humano lo aprueba. | `specs/NNN/informe.md` | Que la decisión final no la tome el agente que escribió el código. |
 | **Trazabilidad** | Cadena requisito → test → código verificable. | `it('[R2.3] …')` en `tests/` | Saber qué requisito cubre cada test y cuáles faltan. |
 
 ## Cómo encajan
@@ -24,7 +26,9 @@ La idea central: la especificación (spec) manda, el código es una consecuencia
 idea ─► /spec-nueva ─► requisitos (borrador) ─► revisor-specs ─► HUMANO aprueba
         ─► /spec-diseno ─► diseño + tareas ─► HUMANO aprueba
         ─► /spec-implementar (TDD, una tarea) ─► revisor-codigo ─► siguiente tarea
-   hooks vigilan: estado al iniciar · requisitos aprobados intocables · tsc tras cada .ts
+        ─► última tarea: informe.md (SIEMPRE borrador) ─► HUMANO lo aprueba y fusiona la rama
+   cada spec vive en su worktree (rama spec/NNN-nombre)
+   hooks vigilan: estado al iniciar · requisitos/informe aprobados intocables · Claude no aprueba informes · tsc tras cada .ts
 ```
 
 La pieza humana no es burocracia: **aprobar es la decisión que no se delega**.
@@ -74,6 +78,12 @@ Pruébalo enviándole a mano un JSON por stdin, como se hace en la prueba de los
 Escribe un script `harness/trazabilidad.mjs` que lea los IDs `R<n>.<m>` de un `requisitos.md` y liste los que no aparecen en ningún `it('[R…]')` de `tests/`.
 ¿Qué requisitos de la spec 002 salen sin cubrir? (Todos: aún no hay tests.)
 
+### 7. Tu primer worktree (30 min)
+1. `node harness/worktree-spec.mjs crear 002-estadisticas-frecuencia` y abre Claude Code en esa carpeta.
+2. Haz ahí el ejercicio 3. Comprueba con `git status` que `main` no se ha tocado.
+3. Pídele a Claude que ponga `Estado: aprobado` en un `informe.md`: observa el bloqueo. Apruébalo tú a mano.
+4. Fusiona (`git merge spec/002-estadisticas-frecuencia` desde `main`) y quita el worktree.
+
 ## Glosario rápido de comandos
 
 | Quiero… | Comando |
@@ -82,3 +92,4 @@ Escribe un script `harness/trazabilidad.mjs` que lea los IDs `R<n>.<m>` de un `r
 | Ejecutar tests / tipos | `npm test` · `npm run typecheck` |
 | Probar la CLI | `npm run cli -- importar data/sorteos-sinteticos.csv` |
 | Revisar una spec sin tocarla | `node harness/revisar-spec.mjs 002` |
+| Crear / quitar / listar worktrees | `node harness/worktree-spec.mjs crear|quitar|listar` |
