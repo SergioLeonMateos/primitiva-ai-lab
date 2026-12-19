@@ -42,11 +42,12 @@ Casuísticas iniciales (lista abierta; cada una se concreta en su spec):
 Toda cifra se acompaña de su base (ventana y nº de sorteos) y de su valor esperado por azar.
 
 ### C3. Generador semanal de apuestas
-- Genera **10 combinaciones por cada día de sorteo** (lunes, jueves y sábado): 30 a la semana.
+- Genera **10 combinaciones por semana**. Esas mismas 10 se juegan en **los tres sorteos de la semana** (lunes, jueves y sábado):
+  10 combinaciones × 3 sorteos = 30 apuestas semanales. La semana va de lunes a domingo y las combinaciones están disponibles antes del sorteo del lunes.
 - Cada combinación son **6 números del 1 al 49 y 1 reintegro del 0 al 9**. El complementario forma parte del resultado del sorteo, no de la apuesta.
 - Los criterios de selección se basan en C2, son configurables y se muestran junto a cada combinación.
-- Cada generación queda registrada con fecha, parámetros y semilla, para reproducirla y compararla después con el sorteo real.
-- Antes de jugar se muestra el coste total de la semana.
+- Cada generación queda registrada con fecha, parámetros y semilla, para reproducirla y compararla después con **cada uno de los tres sorteos** de su semana.
+- Antes de jugar se muestra el coste total de la semana: 10 combinaciones × 3 sorteos × precio de la apuesta (precio vigente en la web oficial).
 
 ### C4. Interfaz web
 Consultar el histórico, explorar los análisis, ver y archivar las combinaciones semanales y revisar el estado de las actualizaciones.
