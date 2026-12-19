@@ -16,7 +16,7 @@ La idea central: la especificación (spec) manda, el código es una consecuencia
 | **Permisos** | Lista de qué herramientas/comandos puede usar el agente sin preguntar. | `.claude/settings.json` → `permissions` | Menos interrupciones sin dar carta blanca. |
 | **EARS** | Plantillas de frase para requisitos (Cuando… / Si… entonces… / Mientras…). | `specs/README.md` | Requisitos no ambiguos y comprobables. |
 | **TDD** | Rojo (test falla) → verde (mínimo código) → refactor. | `.claude/skills/spec-implementar` | Que el código haga solo lo que pide un test. |
-| **Worktree** | Segunda carpeta de trabajo del mismo repo con su propia rama. | `harness/worktree_spec.py`, `docs/arquitectura.md` | Trabajar una spec sin tocar `main` y varias en paralelo. |
+| **Rama por spec** | Cada spec se trabaja en su propia rama `spec/NNN-nombre` del mismo repo; el árbol de ramas se dibuja en un Mermaid. | `docs/arquitectura.md` §3 | Trabajar una spec sin tocar `main`, y ver de un vistazo qué hay en curso. |
 | **Informe** | Documento que devuelve cada spec al terminar; siempre borrador hasta que el humano lo aprueba. | `specs/NNN/informe.md` | Que la decisión final no la tome el agente que escribió el código. |
 | **Trazabilidad** | Cadena requisito → test → código verificable. | `def test_r2_3_…()` en `tests/` | Saber qué requisito cubre cada test y cuáles faltan. |
 
@@ -27,7 +27,7 @@ idea ─► /spec-nueva ─► requisitos (borrador) ─► revisor-specs ─►
         ─► /spec-diseno ─► diseño + tareas ─► HUMANO aprueba
         ─► /spec-implementar (TDD, una tarea) ─► revisor-codigo ─► siguiente tarea
         ─► última tarea: informe.md (SIEMPRE borrador) ─► HUMANO lo aprueba y fusiona la rama
-   cada spec vive en su worktree (rama spec/NNN-nombre)
+   cada spec vive en su rama (spec/NNN-nombre), reflejada en el Mermaid de arquitectura
    hooks vigilan: estado al iniciar · requisitos/informe aprobados intocables · Claude no aprueba informes · mypy tras cada .py
 ```
 
@@ -78,11 +78,11 @@ Pruébalo enviándole a mano un JSON por stdin, como se hace en la prueba de los
 Escribe un script `harness/trazabilidad.py` que lea los IDs `R<n>.<m>` de un `requisitos.md` y liste los que no aparecen en ningún `def test_r<n>_<m>_…` de `tests/`.
 ¿Qué requisitos de la spec 002 salen sin cubrir? (Todos: aún no hay tests.)
 
-### 7. Tu primer worktree (30 min)
-1. `python harness/worktree_spec.py crear 002-estadisticas-frecuencia` y abre Claude Code en esa carpeta.
-2. Haz ahí el ejercicio 3. Comprueba con `git status` que `main` no se ha tocado.
+### 7. Tu primera rama de spec (30 min)
+1. `git switch -c spec/002-estadisticas-frecuencia` y abre ahí Claude Code.
+2. Haz ahí el ejercicio 3. Comprueba con `git status` y `git branch` que `main` no se ha tocado.
 3. Pídele a Claude que ponga `Estado: aprobado` en un `informe.md`: observa el bloqueo. Apruébalo tú a mano.
-4. Fusiona (`git merge spec/002-estadisticas-frecuencia` desde `main`) y quita el worktree.
+4. Fusiona (`git merge spec/002-estadisticas-frecuencia` desde `main`), borra la rama y **actualiza el Mermaid** de `docs/arquitectura.md` §3.
 
 ## Glosario rápido de comandos
 
@@ -92,4 +92,4 @@ Escribe un script `harness/trazabilidad.py` que lea los IDs `R<n>.<m>` de un `re
 | Ejecutar tests / tipos | `python -m pytest` · `python -m mypy` |
 | Probar la CLI | `python -m primitiva_ai_lab importar data/sorteos-sinteticos.csv` |
 | Revisar una spec sin tocarla | `python harness/revisar_spec.py 002` |
-| Crear / quitar / listar worktrees | `python harness/worktree_spec.py crear|quitar|listar` |
+| Crear la rama de una spec | `git switch -c spec/NNN-nombre` |

@@ -20,7 +20,7 @@ Cada documento tiene una línea `Estado: borrador` o `Estado: aprobado` bajo el 
 
 ## Proceso
 
-0. `python harness/worktree_spec.py crear NNN-nombre` — la spec se trabaja en su propia rama y carpeta (ver `docs/arquitectura.md`).
+0. `git switch -c spec/NNN-nombre` — la spec se trabaja en su propia rama (ver el árbol en `docs/arquitectura.md` §3).
 1. `/spec-nueva <idea>` → crea `requisitos.md` en borrador (EARS + preguntas abiertas).
 2. Se invoca al subagente `revisor-specs` para detectar ambigüedades y criterios no comprobables.
 3. El humano resuelve las preguntas abiertas y cambia a `Estado: aprobado`.

@@ -20,14 +20,15 @@ Toda cifra va con su base (ventana, nº de sorteos) y su valor esperado por azar
 
 ## Flujo SDD
 
-0. Cada spec nueva se trabaja en su **worktree** (rama `spec/NNN-nombre`): `python harness/worktree_spec.py crear NNN-nombre`.
+0. Cada spec nueva se trabaja en su **rama** `spec/NNN-nombre` del mismo repositorio (`git switch -c spec/NNN-nombre`). El árbol de ramas vive como diagrama Mermaid en
+   `docs/arquitectura.md` §3 y **se actualiza en el mismo commit que crea, fusiona o borra una rama**.
 1. `/spec-nueva` → requisitos en EARS (borrador). El humano revisa y los aprueba.
 2. `/spec-diseno` → diseño y tareas (solo si los requisitos están aprobados).
 3. `/spec-implementar` → una tarea cada vez con TDD rojo-verde-refactor. Al acabar devuelve `informe.md`, **siempre en borrador**
    hasta que el humano lo apruebe (Claude nunca escribe `Estado: aprobado`).
 4. Subagentes **Griezmann** (`revisor-specs`, antes de aprobar) y **Torres** (`revisor-codigo`, después de implementar).
 
-Proceso y formato EARS: `specs/README.md`. Arquitectura y worktrees: `docs/arquitectura.md`.
+Proceso y formato EARS: `specs/README.md`. Arquitectura y árbol de ramas: `docs/arquitectura.md`.
 
 ## Comandos
 
@@ -38,7 +39,6 @@ Los comandos siguientes se ejecutan con el Python del `.venv`:
 - `python -m mypy` — comprobación de tipos en modo estricto
 - `python -m primitiva_ai_lab <args>` — ejecuta la CLI (también `primitiva-ai-lab <args>` tras instalar)
 - `python harness/revisar_spec.py <carpeta-spec>` — revisión de una spec con `claude -p` (solo lectura)
-- `python harness/worktree_spec.py crear|quitar|listar [NNN-nombre]` — worktree de una spec
 
 ## Reglas por tema (`.claude/rules/`)
 

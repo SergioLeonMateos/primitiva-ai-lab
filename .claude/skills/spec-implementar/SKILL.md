@@ -12,8 +12,8 @@ Spec / tarea: $ARGUMENTS
 
 ## Puertas de entrada
 1. Comprueba que `requisitos.md`, `diseno.md` y `tareas.md` de la spec tienen `Estado: aprobado`. Si no, detente y avisa.
-2. Ejecuta `git branch --show-current`. Si es `main` o `master`, detente y di que la spec se implementa en su worktree
-   (`python harness/worktree_spec.py crear NNN-nombre`). Excepción: specs anteriores a la convención (la 001), si el usuario lo confirma.
+2. Ejecuta `git branch --show-current`. Si es `main` o `master`, detente y di que la spec se implementa en su rama
+   (`git switch -c spec/NNN-nombre`). Excepción: specs anteriores a la convención (la 001), si el usuario lo confirma.
 
 ## Ciclo (una sola tarea)
 

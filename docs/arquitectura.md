@@ -1,7 +1,7 @@
 # Arquitectura
 
 Este documento tiene tres partes: la arquitectura del **código** (la CLI), la del **ecosistema SDD** (cómo se trabaja con agentes)
-y la del **trabajo en paralelo con worktrees**. Para un mapa corto de carpetas, ver `.claude/rules/estructura.md`.
+y el **árbol de ramas de trabajo**. Para un mapa corto de carpetas, ver `.claude/rules/estructura.md`.
 
 ## 1. Código
 
@@ -57,7 +57,7 @@ Códigos de salida de la CLI: `0` correcto · `1` uso incorrecto o fichero ilegi
 | Skills | `.claude/skills/` | Las tres fases del flujo, lanzadas por el humano con `/`. |
 | Subagentes | `.claude/agents/` | Revisión independiente con permisos mínimos. |
 | Hooks | `.claude/hooks/` + `settings.json` | Garantías deterministas (ver tabla siguiente). |
-| Harness | `harness/` | Scripts que ejecutan Claude (`claude -p`, solo lectura) o gestionan worktrees. |
+| Harness | `harness/` | Scripts que ejecutan Claude desde fuera (`claude -p`, solo lectura). |
 | Specs | `specs/NNN-nombre/` | `requisitos.md`, `diseno.md`, `tareas.md`, `informe.md`. |
 
 ### Documentos de una spec y quién decide su estado
@@ -81,29 +81,42 @@ Regla común: **Claude nunca escribe `Estado: aprobado`**. Cada spec devuelve un
 
 Límite conocido: los hooks solo ven `Edit` y `Write`; un `sed` desde `Bash` no pasa por ellos.
 
-## 3. Worktrees: una spec, una rama, una carpeta
+## 3. Ramas: una spec, una rama, un solo repositorio
 
-Un **worktree** es una segunda carpeta de trabajo del mismo repositorio, con su propia rama. Se usa uno por spec para que el trabajo
-en curso no toque `main` hasta que el humano lo apruebe.
+Cada spec se trabaja en su propia rama `spec/NNN-nombre`, **en la misma carpeta del proyecto**: no hay copias del repositorio ni carpetas duplicadas.
+El trabajo en curso no toca `main` hasta que el humano lo aprueba y lo fusiona.
 
+### Árbol de trabajo actual
+Este diagrama es el mapa vivo de las ramas. **Se actualiza en el mismo commit que crea, fusiona o borra una rama**
+(lo hace quien provoca el cambio, sea Claude o el humano). Muestra hitos, no todos los commits.
+
+```mermaid
+gitGraph
+    commit id: "Ecosistema SDD inicial"
+    commit id: "Worktree por spec y arquitectura"
+    commit id: "Migracion a Python"
+    commit id: "Agentes Torres y Griezmann"
+    commit id: "producto.md reescrito"
+    commit id: "C3 - 10 combinaciones por semana"
+    branch arquitectura-arbol-ramas
+    checkout arquitectura-arbol-ramas
+    commit id: "Ramas en lugar de worktrees"
+    checkout main
 ```
-Workshop/
-├── ProyectoSDD-IA-Primitiva-LAb/                  ← main (solo specs ya aprobadas y fusionadas)
-└── ProyectoSDD-IA-Primitiva-LAb.worktrees/        ← FUERA del repo (pytest/mypy no ven sus tests)
-    ├── 002-estadisticas-frecuencia/               ← rama spec/002-estadisticas-frecuencia
-    └── 003-simulador/                             ← rama spec/003-simulador
-```
 
-Ciclo de vida:
+Ramas vivas (no fusionadas) · última actualización: 2026-12-19
 
-1. `python harness/worktree_spec.py crear NNN-nombre` — crea la rama `spec/NNN-nombre` desde `main` y su carpeta, con su propio `.venv` e `pip install -e ".[dev]"`.
-2. Se abre Claude Code **en esa carpeta**; `/spec-nueva`, `/spec-diseno` y `/spec-implementar` trabajan ahí
-   (las skills se niegan a escribir si la rama es `main`).
-3. El humano revisa y aprueba `informe.md`, y fusiona: `git merge spec/NNN-nombre` desde `main`.
-4. `python harness/worktree_spec.py quitar NNN-nombre` — elimina la carpeta. La rama se conserva hasta que el humano la borre.
+| Rama | Propósito | Estado |
+|---|---|---|
+| `arquitectura-arbol-ramas` | Sustituir los worktrees por ramas y dibujar este árbol | en curso |
+
+### Ciclo de vida de una spec
+1. `git switch -c spec/NNN-nombre` desde `main`. Se añade la rama al diagrama.
+2. `/spec-nueva`, `/spec-diseno` y `/spec-implementar` trabajan en esa rama (las skills se niegan a escribir si la rama es `main`).
+3. El humano revisa y aprueba `informe.md`, y fusiona: `git merge spec/NNN-nombre` desde `main`. La rama pasa del bloque «vivas» a ser parte de `main` en el diagrama.
+4. Se borra la rama ya fusionada: `git branch -d spec/NNN-nombre`.
 
 Notas:
-- Cada worktree tiene su propio `.venv` (por eso se instala al crear) y sus propios hooks, porque `.claude/` está versionado.
-- Varias specs en paralelo = varios worktrees, sin pisarse.
-- La spec 001 es anterior a esta convención y vive directamente en `main`.
-- `python harness/worktree_spec.py listar` muestra todos los worktrees (equivale a `git worktree list`).
+- Varias specs en paralelo = varias ramas; se cambia de una a otra con `git switch` (confirmando antes el trabajo en curso).
+- Las ramas que no son de una spec (ajustes de producto, arquitectura, migraciones) usan un nombre descriptivo sin prefijo y también aparecen en el diagrama.
+- Las specs 001 y 002 son anteriores a esta convención y provisionales; se rehacen desde cero.

@@ -4,7 +4,7 @@ Estado: borrador
 
 > Generado al terminar la última tarea. **Siempre nace en borrador.** Solo el humano lo aprueba, cambiando él mismo la línea `Estado:`.
 
-Rama: `main` (esta spec es anterior a la convención de worktree por spec) · Última tarea: T6 · Fecha: 2026-12-18
+Rama: `main` (esta spec es anterior a la convención de rama por spec) · Última tarea: T6 · Fecha: 2026-12-18
 
 > **Actualización 2026-12-19 — migración a Python.** El proyecto pasó de TypeScript + Node a Python 3.12+. Los requisitos no cambian; el código, los tests y las herramientas se reescribieron. Las rutas, comandos y cifras de este informe describen ya la versión Python. `diseno.md` y `tareas.md` (aprobados) **siguen describiendo la versión TypeScript** y esperan a que el humano los reabra (ver «Dudas y riesgos»).
 

@@ -13,10 +13,10 @@ Idea del usuario: $ARGUMENTS
 ## Pasos
 
 1. Lee `specs/README.md`, `specs/_plantillas/requisitos.md`, `.claude/rules/producto.md` y `.claude/rules/dominio.md`.
-2. Lista `specs/` y elige el siguiente número libre (`NNN`, tres dígitos) y un nombre en kebab-case. Mira también `git worktree list`/ramas `spec/*` por si el número ya está reservado en otra rama.
-3. **Puerta de worktree.** Ejecuta `git branch --show-current`:
-   - Si es `main` o `master`, **detente sin escribir nada** y dile al usuario: "Cada spec se trabaja en su propio worktree. Ejecuta
-     `python harness/worktree_spec.py crear NNN-nombre`, abre Claude Code en la carpeta que indica y vuelve a lanzar `/spec-nueva`."
+2. Lista `specs/` y elige el siguiente número libre (`NNN`, tres dígitos) y un nombre en kebab-case. Mira también las ramas `spec/*` (`git branch --list "spec/*"`) por si el número ya está reservado.
+3. **Puerta de rama.** Ejecuta `git branch --show-current`:
+   - Si es `main` o `master`, **detente sin escribir nada** y dile al usuario: "Cada spec se trabaja en su propia rama. Ejecuta
+     `git switch -c spec/NNN-nombre` y vuelve a lanzar `/spec-nueva`."
    - Si es `spec/NNN-nombre`, continúa (usa ese NNN-nombre).
 4. Crea `specs/NNN-nombre/requisitos.md` a partir de la plantilla, con **`Estado: borrador`**.
 5. Redacta los requisitos en EARS con IDs `R<n>.<m>`:

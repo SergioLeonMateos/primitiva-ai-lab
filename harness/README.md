@@ -13,14 +13,3 @@ Devuelve por stdout el informe de revisión (mismos criterios que el subagente `
 Código de salida distinto de 0 si la spec no existe o `claude` falla.
 
 Sirve para ver cómo un agente se puede usar como una "herramienta de línea de comandos" más: en CI, en un hook de git, etc.
-
-## worktree_spec.py
-
-```
-python harness/worktree_spec.py crear  003-simulador [--sin-instalar]
-python harness/worktree_spec.py quitar 003-simulador
-python harness/worktree_spec.py listar
-```
-
-Crea (o quita) el worktree de una spec: rama `spec/NNN-nombre` desde `main` en `../<repo>.worktrees/NNN-nombre`, con su propio `.venv` e `pip install -e ".[dev]"`.
-`quitar` conserva la rama; fusionarla en `main` es decisión del humano. Detalle en `docs/arquitectura.md`.

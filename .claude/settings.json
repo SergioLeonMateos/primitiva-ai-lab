@@ -7,9 +7,7 @@
       "Bash(.venv/Scripts/python.exe -m mypy*)",
       "Bash(.venv/bin/python -m pytest*)",
       "Bash(.venv/bin/python -m mypy*)",
-      "Bash(git branch --show-current)",
-      "Bash(git worktree list)",
-      "Bash(python harness/worktree_spec.py listar)"
+      "Bash(git branch --show-current)"
     ]
   },
   "hooks": {

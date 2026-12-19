@@ -51,8 +51,8 @@ def main() -> None:
         lineas.append(f"Rama actual: {rama}")
     if rama in ("main", "master"):
         lineas.append(
-            "AVISO: estás en la rama principal. Las specs nuevas se trabajan en un worktree propio: "
-            "python harness/worktree_spec.py crear NNN-nombre (ver docs/arquitectura.md)."
+            "AVISO: estás en la rama principal. Las specs nuevas se trabajan en su propia rama: "
+            "git switch -c spec/NNN-nombre (ver docs/arquitectura.md)."
         )
     lineas.append("Estado de las specs (specs/):")
     for nombre in specs:
