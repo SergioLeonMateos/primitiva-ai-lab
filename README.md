@@ -61,3 +61,7 @@ specs/                            requisitos, diseño, tareas e informe de cada 
 
 Los datos de `data/` son **sintéticos**, solo de ejemplo. La fuente de verdad prevista para el histórico real son los resultados oficiales de
 Loterías y Apuestas del Estado.
+
+## Licencia
+
+[MIT](LICENSE).
