@@ -12,6 +12,7 @@ coverage/
 .claude/worktrees/
 .idea/
 .vscode/
+node_modules/
 
 # Secretos locales (nunca se versionan)
 .env
