@@ -101,14 +101,16 @@ gitGraph
     branch arquitectura-arbol-ramas
     checkout arquitectura-arbol-ramas
     commit id: "Ramas en lugar de worktrees"
+    commit id: "Secretos en .env y .mcp.json"
     checkout main
+    merge arquitectura-arbol-ramas
 ```
 
 Ramas vivas (no fusionadas) · última actualización: 2026-12-19
 
 | Rama | Propósito | Estado |
 |---|---|---|
-| `arquitectura-arbol-ramas` | Sustituir los worktrees por ramas y dibujar este árbol | en curso |
+| _(ninguna)_ | `arquitectura-arbol-ramas` ya está fusionada en `main` | — |
 
 ### Ciclo de vida de una spec
 1. `git switch -c spec/NNN-nombre` desde `main`. Se añade la rama al diagrama.

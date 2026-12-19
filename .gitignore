@@ -12,3 +12,8 @@ coverage/
 .claude/worktrees/
 .idea/
 .vscode/
+
+# Secretos locales (nunca se versionan)
+.env
+.env.*
+!.env.example

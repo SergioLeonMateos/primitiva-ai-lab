@@ -3,10 +3,12 @@
 ```
 CLAUDE.md                 steering principal
 .claude/rules|skills|agents|hooks, settings.json
+.env / .env.example       secretos locales (.env NO se versiona; .env.example es la plantilla)
+.mcp.json                servidores MCP del proyecto (leen secretos de variables de entorno)
 pyproject.toml            paquete, dependencias de desarrollo y configuración de pytest/mypy
 specs/                    una carpeta por spec: NNN-nombre/{requisitos,diseno,tareas,informe}.md
   _plantillas/            plantillas (requisitos, diseno, tareas, informe)
-harness/                  scripts: revisar_spec (claude -p)
+harness/                  scripts: revisar_spec (claude -p), claude.ps1 (carga .env y lanza claude)
 data/                     datos sintéticos de ejemplo
 docs/arquitectura.md      arquitectura del código, del ecosistema SDD y árbol de ramas (Mermaid)
 docs/APRENDIZAJE.md       mapa de conceptos y ejercicios
