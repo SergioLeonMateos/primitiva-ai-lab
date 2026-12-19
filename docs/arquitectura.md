@@ -5,7 +5,10 @@ y la del **trabajo en paralelo con worktrees**. Para un mapa corto de carpetas, 
 
 ## 1. Código
 
-CLI en Python 3.12+, sin dependencias de producción (solo biblioteca estándar). Capas puras con una única capa de E/S:
+> **Estado inicial y provisional.** Hoy es una CLI en Python 3.12+ sin dependencias de producción. La arquitectura objetivo (ingesta programada, base de datos,
+> interfaz web y nube; ver `.claude/rules/producto.md` y `tecnologia.md`) se diseñará con las nuevas specs.
+
+Capas puras con una única capa de E/S:
 
 ```
    (rutas relativas a src/primitiva_ai_lab/)

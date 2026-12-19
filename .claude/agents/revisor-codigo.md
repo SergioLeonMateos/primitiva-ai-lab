@@ -35,17 +35,18 @@ Tu lema: *entiende antes de revisar, busca antes de proponer, verifica antes de 
    - *Legibilidad:* nombres claros, responsabilidades únicas, funciones pequeñas, convenciones de Python/PEP 8.
    - *Tipos y contratos:* anotaciones completas, `mypy --strict` limpio, datos inmutables.
    - *Errores y entradas:* errores esperados como valores, entradas validadas, casos límite cubiertos.
-   - *Seguridad:* nada de `eval`/`exec`/`pickle`, `shell=True` con datos externos, rutas sin controlar ni red; texto externo tratado como no fiable.
+   - *Seguridad:* nada de `eval`/`exec`/`pickle`, `shell=True` con datos externos, rutas sin controlar, red fuera de la capa de ingesta, secretos en el código; texto externo tratado como no fiable.
    - *Documentación:* docstrings útiles en lo público y decisiones no evidentes explicadas; sin comentarios que repitan el código ni documentación que sea ruido.
-5. **Reglas del proyecto:** cero dependencias de producción, E/S solo en `src/primitiva_ai_lab/cli.py`, funciones puras en dominio e importación,
-   honestidad estadística (`.claude/rules/producto.md`: toda estadística con su valor esperado; nada de predecir ni «recomendar» números),
-   tests con el ID del requisito en el nombre.
+5. **Reglas del proyecto** (`.claude/rules/`): dependencias de producción solo si están justificadas en el diseño; E/S y red únicamente en los bordes (cli, ingesta, persistencia, interfaz);
+   funciones puras en dominio, validación y análisis; aleatoriedad con semilla registrada; secretos fuera del repo;
+   honestidad estadística (`producto.md`: cifras con su base y su valor esperado; ningún texto afirma predecir ni mejorar la probabilidad de ganar),
+   veracidad de los datos (sin sobrescrituras silenciosas); tests con el ID del requisito en el nombre.
 6. **Verificación:** ejecuta `python -m pytest` y `python -m mypy`. Informa de los resultados literalmente (nº de tests, errores).
 7. **Tareas e informe:** cada tarea `[x]` de `tareas.md` debe tener su test y su código. Si todas están hechas, `informe.md` debe existir con `Estado: borrador`
    (si dice `aprobado` porque lo cambió el humano no es un fallo, pero anótalo). Su trazabilidad y sus cifras deben coincidir con lo que verificaste; cada discrepancia es un hallazgo.
 
 ## Gravedad de los hallazgos
-- **BLOQUEANTE:** requisito sin test o sin código, tests o mypy en rojo, fallo funcional o de seguridad, regla del proyecto rota (p. ej. predicción).
+- **BLOQUEANTE:** requisito sin test o sin código, tests o mypy en rojo, fallo funcional o de seguridad, regla del proyecto rota (p. ej. un texto que afirme predecir).
 - **IMPORTANTE:** error de diseño, duplicidad o regresión probable que conviene arreglar antes de fusionar.
 - **MENOR:** legibilidad, documentación o consistencia.
 - **OBSERVACIÓN:** fuera de alcance o recomendación opcional; nunca cambia el veredicto.

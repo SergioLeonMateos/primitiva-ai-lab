@@ -71,7 +71,7 @@ La pieza humana no es burocracia: **aprobar es la decisión que no se delega**.
 **Reto de honestidad:** ¿cómo se asegura un test de que la salida de `frecuencias` **siempre** muestra el valor esperado junto a la frecuencia observada?
 
 ### 5. Tu propio hook (30 min)
-Escribe un hook `PreToolUse` sobre `Edit|Write` que bloquee (exit 2) cualquier archivo de `src/` cuyo contenido nuevo contenga las palabras "predicción", "números calientes" o "recomendado" (principio de honestidad estadística).
+Escribe un hook `PreToolUse` sobre `Edit|Write` que bloquee (exit 2) cualquier archivo de `src/` cuyo contenido nuevo contenga las palabras "predicción", "garantizado" o "más probable" (principio de honestidad estadística).
 Pruébalo enviándole a mano un JSON por stdin, como se hace en la prueba de los hooks de este repo.
 
 ### 6. Trazabilidad automática (45 min)

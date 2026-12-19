@@ -1,7 +1,10 @@
 # Primitiva AI Lab
 
-CLI en Python (3.12+) para **analizar y simular** sorteos de La Primitiva.
-Proyecto de aprendizaje de Spec-Driven Development (SDD) con agentes de IA.
+Aplicación en Python (3.12+) para **analizar estadísticamente el histórico de La Primitiva y generar apuestas semanales**, con interfaz web,
+base de datos y actualización automática en la nube (hoy: una CLI inicial). Es, sobre todo, un proyecto para **aprender Spec-Driven Development (SDD) con Claude**.
+Visión, capacidades y hoja de ruta: `.claude/rules/producto.md`.
+
+> **Fase actual:** atar el ecosistema (steering, agentes, skills, hooks). Las specs 001 y 002 son provisionales y se rehacen después; no se amplían.
 
 ## Regla de oro
 
@@ -11,8 +14,9 @@ Solo el humano aprueba una spec (cambiando la línea `Estado:`); Claude nunca la
 
 ## Principio de honestidad estadística
 
-Los sorteos son aleatorios. El laboratorio **analiza y simula, nunca predice**.
-Toda estadística se muestra junto a su valor esperado por azar. Detalle en `.claude/rules/producto.md`.
+Los sorteos son aleatorios e independientes. El proyecto trabaja con **probabilidad y estadística, no con adivinación**: describe el pasado, simula y propone
+combinaciones con criterios declarados, pero **nunca afirma predecir ni mejorar la probabilidad de ganar**.
+Toda cifra va con su base (ventana, nº de sorteos) y su valor esperado por azar. Detalle en `.claude/rules/producto.md`.
 
 ## Flujo SDD
 

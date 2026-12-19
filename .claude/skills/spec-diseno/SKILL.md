@@ -19,7 +19,7 @@ Spec: $ARGUMENTS
 ## Pasos (si la puerta se supera)
 
 1. Lee `requisitos.md`, `specs/_plantillas/diseno.md`, `specs/_plantillas/tareas.md` y las reglas de `.claude/rules/` (tecnologia, estructura, dominio).
-2. Crea `diseno.md` con **`Estado: borrador`**: módulos, tipos, firmas, decisiones y casos límite. Cada módulo cita los requisitos que cubre. Cero dependencias de producción.
+2. Crea `diseno.md` con **`Estado: borrador`**: módulos, tipos, firmas, decisiones y casos límite. Cada módulo cita los requisitos que cubre. Toda dependencia de producción nueva se justifica por escrito (problema, por qué no basta la biblioteca estándar, licencia y mantenimiento) y respeta el presupuesto de 0 € (`tecnologia.md`).
 3. Crea `tareas.md` con **`Estado: borrador`**: tareas pequeñas (≤ 1 módulo cada una), ordenadas, cada una con sus IDs de requisito, el test que se escribe primero y el código mínimo.
 4. Comprueba que **todo requisito aparece en al menos una tarea**; si no, añade la tarea.
 5. Dile al usuario que revise y apruebe diseño y tareas.

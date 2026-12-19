@@ -18,7 +18,8 @@ Cada punto pertenece a una **dimensión** (la que puntúas al final).
 3. **Comprobabilidad**: ¿se puede escribir un test con entrada y salida concretas? Señala palabras vagas ("rápido", "adecuado", "correcto", "etc.", "razonable").
 4. **Claridad**: frases con dos interpretaciones; términos sin definir (¿qué es "inválido"?, ¿qué formato exacto?).
 5. **Completitud**: casos límite sin cubrir (vacío, duplicados, límites 1/49, 0/9, orden, codificación), errores sin comportamiento definido y **preguntas abiertas** sin resolver en una spec que se pretende aprobar.
-6. **Honestidad estadística**: toda estadística se muestra con su valor esperado por azar; ningún requisito predice ni recomienda números.
+6. **Honestidad estadística** (`producto.md`): toda cifra muestra su base (ventana, nº de sorteos) y su valor esperado por azar; ningún requisito afirma predecir ni mejorar la probabilidad de ganar.
+   Proponer combinaciones con criterios estadísticos declarados **sí es legítimo** (es una capacidad del producto, C3). Comprueba también la **veracidad de los datos** (sección «Datos» de `producto.md`).
 7. **Coherencia**: contradicciones entre requisitos, o con `producto.md`/`dominio.md`; y la cobertura bidireccional de abajo.
 
 ## Cobertura bidireccional (solo si existen `diseno.md` y `tareas.md`)

@@ -1,72 +1,86 @@
 # Producto: Primitiva AI Lab
 
 ## Propósito
-Primitiva AI Lab persigue dos objetivos, por este orden:
+Dos objetivos, por este orden:
 
 1. **Aprender a trabajar con Claude y con el ecosistema SDD**: steering, specs, skills, subagentes, hooks y harness.
    Cada decisión de proceso importa tanto como el producto que sale de ella.
-2. **Construir una aplicación real de análisis y generación de apuestas para La Primitiva**, mantenida de forma automática y accesible desde la nube.
+2. **Construir una aplicación real de análisis estadístico y generación de apuestas para La Primitiva**, que se mantiene sola y está siempre disponible.
 
-## Visión del producto
-Una aplicación con interfaz web y base de datos que mantiene al día, sin intervención manual, el histórico completo de sorteos de La Primitiva
-(con y sin Joker), identifica **números calientes** según distintas casuísticas y genera cada semana las combinaciones que el usuario debe jugar.
+## Visión
+Una aplicación con interfaz web y base de datos que **mantiene al día, sin intervención manual y con el PC apagado**, el histórico completo de sorteos
+de La Primitiva (con y sin Joker), analiza la frecuencia de los números bajo distintos criterios (**números calientes**) y
+**genera cada semana las combinaciones que el usuario juega**.
 
-**Usuario:** uso personal, un único usuario (el propietario del proyecto). No hay cuentas ni multiusuario.
+Se trabaja con **probabilidad y estadística, no con adivinación**: la aplicación describe el pasado, calcula valores esperados y aplica criterios
+declarados para proponer combinaciones, pero nunca afirma que vayan a acertar ni que mejoren la probabilidad de ganar.
+
+**Usuario:** uso personal, un único usuario (el propietario). No hay cuentas ni multiusuario.
+
+## Datos: veracidad como prioridad
+La calidad de cualquier análisis depende de la fiabilidad de los sorteos. Por eso la veracidad prima sobre la comodidad:
+- **Una fuente de verdad:** los resultados oficiales de Loterías y Apuestas del Estado. Todo dato guarda su origen y la fecha de descarga.
+- **Carga inicial:** los dos CSV del histórico (con y sin Joker) que aporta el propietario; se validan igual que cualquier otra entrada.
+- **Actualización automática:** un trabajo programado en la nube, ajeno al PC del usuario, incorpora cada sorteo tras celebrarse (lunes, jueves y sábado).
+- **Validación estricta:** formato, rangos y reglas del juego (ver `dominio.md`), fechas únicas. Una fecha que no caiga en un día de sorteo habitual se marca para revisión, no se rechaza (el calendario ha cambiado con los años y hay festivos desplazados).
+- **Sin sobrescrituras silenciosas:** si un dato nuevo contradice uno ya guardado, se conserva el original, se avisa y decide el humano.
+- **Trazabilidad:** quedan registrados qué se cargó, cuándo, desde dónde y qué se rechazó.
+- **Fallo visible:** si la actualización falla o la fuente cambia de formato, la aplicación lo indica en lugar de mostrar datos desfasados como si estuvieran al día.
 
 ## Capacidades
 
 ### C1. Histórico completo y siempre actualizado
-- Todos los sorteos desde que existen registros, **con y sin Joker**.
-- Descarga inicial del histórico y **actualización automática** tras cada sorteo, sin que el usuario haga nada.
-- Persistencia en base de datos. La importación manual desde CSV (spec 001) se conserva como vía de carga y de pruebas.
+Todos los sorteos desde que existen registros, con y sin Joker, almacenados en base de datos y actualizados automáticamente.
+El Joker se guarda **solo como histórico**: no se generan apuestas de Joker.
 
-### C2. Análisis de números calientes
+### C2. Análisis estadístico de números calientes
 **Número caliente** = número con mayor frecuencia de aparición dentro de una ventana de análisis. Es una medida descriptiva del pasado.
-Casuísticas iniciales (lista abierta, cada una se concreta en su spec):
-- Por **ventana temporal**: últimos 30 días, último año, histórico completo u otra ventana indicada.
-- Por **pares** (y, en su caso, tríos) de números que salen juntos.
-- Por posición de la combinación, reintegro y complementario.
-- Por día de la semana del sorteo.
+Casuísticas iniciales (lista abierta; cada una se concreta en su spec):
+- **Ventana temporal:** últimos 30 días, último año, histórico completo u otra indicada.
+- **Pares** (y, en su caso, tríos) de números que salen juntos.
+- Reintegro y complementario; día de la semana del sorteo.
+Toda cifra se acompaña de su base (ventana y nº de sorteos) y de su valor esperado por azar.
 
 ### C3. Generador semanal de apuestas
-- Cada semana genera **10 combinaciones** para **cada día de sorteo**, y las presenta como las que se deben jugar.
-- Cada combinación tiene 6 o 7 números (apuesta simple o múltiple) más reintegro; el complementario lo determina el sorteo, no el jugador (a confirmar).
-- Los criterios de selección usan el análisis de C2 y son configurables.
-- Cada generación queda registrada con su fecha, parámetros y semilla, para poder reproducirla y comprobarla después.
+- Genera **10 combinaciones por cada día de sorteo** (lunes, jueves y sábado): 30 a la semana.
+- Cada combinación son **6 números del 1 al 49 y 1 reintegro del 0 al 9**. El complementario forma parte del resultado del sorteo, no de la apuesta.
+- Los criterios de selección se basan en C2, son configurables y se muestran junto a cada combinación.
+- Cada generación queda registrada con fecha, parámetros y semilla, para reproducirla y compararla después con el sorteo real.
+- Antes de jugar se muestra el coste total de la semana.
 
-### C4. Interfaz de usuario
-Interfaz web para consultar el histórico, explorar los análisis, ver y archivar las combinaciones semanales y revisar el estado de las actualizaciones.
+### C4. Interfaz web
+Consultar el histórico, explorar los análisis, ver y archivar las combinaciones semanales y revisar el estado de las actualizaciones.
 
 ### C5. Operación en la nube, automatizada
-Despliegue y actualización de datos totalmente automatizados: sin pasos manuales para publicar una versión ni para mantener los datos al día.
+Coste **0 €**. Despliegue y actualización de datos sin pasos manuales. Se prioriza lo más **amigable, mantenible y potente** dentro de esa restricción.
 
 ## Principios de producto
-1. **Transparencia estadística.** Toda cifra muestra su base: ventana de análisis, número de sorteos y valor esperado por azar.
-   «Caliente» significa *más frecuente en esa ventana*, nunca «más probable».
-2. **Sin promesas de ventaja.** Los sorteos son independientes y aleatorios. La aplicación no afirma ni insinúa que sus combinaciones aumenten la probabilidad de ganar.
-   Prohibido en código, textos y mensajes: «predicción», «más probable», «garantizado», «mejores opciones».
+1. **Probabilidad y estadística, no predicción.** Los sorteos son independientes y aleatorios. Prohibido en código, textos y mensajes afirmar o insinuar
+   predicción o ventaja: «predicción», «más probable», «garantizado», «mejores opciones». «Caliente» significa *más frecuente en esa ventana*.
+2. **Transparencia.** Toda cifra muestra su base, su ventana y su valor esperado por azar. Toda propuesta muestra el criterio que la generó.
 3. **Salidas rotuladas.** Todo resultado indica su naturaleza: *histórico*, *análisis*, *simulación* o *generado*.
-4. **Reproducible.** El generador usa semilla registrada: misma entrada y misma semilla, mismas combinaciones.
-5. **Juego responsable.** Antes de jugar se muestra el coste semanal total de las combinaciones generadas.
+4. **Reproducible.** Generación con semilla registrada: misma entrada y misma semilla, mismas combinaciones.
+5. **Juego responsable.** Coste semanal visible antes de jugar.
 
 ## Fuera de alcance (v1)
-- Comprar o pagar boletos automáticamente: la aplicación indica qué jugar y el usuario juega.
-- Otros juegos (Bonoloto, Euromillones, El Gordo…) y otros países.
-- Multiusuario, cuentas, notificaciones a terceros.
-- Importes de premios y gestión de bote.
+- Comprar o pagar boletos: la aplicación indica qué jugar y el usuario juega.
+- Generar apuestas de Joker. Otros juegos (Bonoloto, Euromillones, El Gordo…) y otros países.
+- Multiusuario, cuentas y notificaciones a terceros.
+- Importes de premios y gestión del bote.
 
-## Hoja de ruta (orientativa; cada punto nace como spec)
-1. **Spec 001** — importar sorteos desde CSV (hecha).
-2. **Spec 002** — estadísticas de frecuencia con valor esperado (borrador).
-3. Spec 003 — base de datos y modelo del histórico, con y sin Joker.
-4. Spec 004 — descarga automática del histórico y actualización programada.
-5. Spec 005 — números calientes por casuísticas (ventanas, pares).
-6. Spec 006 — generador semanal de apuestas.
-7. Spec 007 — interfaz web.
-8. Spec 008 — despliegue en la nube y automatización de extremo a extremo.
+## Estado y hoja de ruta
+Fase actual: **atar el ecosistema** (steering, agentes, skills, hooks y harness). Las specs `001` y `002` existentes son provisionales y **se redefinirán desde cero**
+cuando el ecosistema esté cerrado; no se amplían mientras tanto. Después, cada capacidad nace como spec nueva, en este orden orientativo:
+1. Modelo de datos y almacenamiento del histórico, con y sin Joker (C1).
+2. Carga de los CSV y validación de veracidad (C1).
+3. Descarga y actualización automáticas desde la fuente oficial (C1, C5).
+4. Estadísticas de frecuencia y números calientes (C2).
+5. Generador semanal de apuestas (C3).
+6. Interfaz web (C4).
+7. Despliegue y automatización de extremo a extremo (C5).
 
 ## Decisiones pendientes
-- **Fuente oficial de datos** y condiciones de uso para descargarla automáticamente.
-- **Papel de la IA** en el análisis y en el generador (estadística clásica, modelos, LLM…).
-- **Stack** de interfaz, base de datos y nube. Hoy `tecnologia.md` fija una CLI sin dependencias de producción: habrá que revisarlo en la spec correspondiente.
-- **Modelo de apuesta:** nº de números por combinación, reintegro elegido y tratamiento del Joker.
+- **Fuente de actualización automática:** no hay descarga oficial en CSV localizada; hay que decidir cómo y desde dónde obtener cada sorteo y revisar sus condiciones de uso.
+- **Papel de la IA** dentro del producto (estadística clásica, simulación, informes redactados por un LLM…). Hoy Claude participa en *construir* el proyecto.
+- **Stack gratuito** de ejecución programada, almacenamiento e interfaz: ver propuesta en `tecnologia.md`.
+- **Reintegro:** si el generador lo propone o es el jugador quien lo elige en el boleto.
